@@ -13,11 +13,14 @@ FILES=["启动应用密码盘点.command","应用密码盘点说明.md","app_inv
        "scan_browser.py","scan_network.py","scan_report.py","scan_events.py","inventory.py","endpoint_assets.py","report.html","build_distribution.py"]
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    for name in RUNTIMES:p.add_argument("--"+name,required=True,type=Path)
+    for name in RUNTIMES:p.add_argument("--"+name,type=Path)
     p.add_argument("--out",required=True,type=Path);args=p.parse_args()
     parts=[(HERE/f,f,None) for f in FILES]
     parts.extend((HERE/"vendor"/n,"vendor/"+n,h) for n,h in WHEELS.items())
-    parts.extend((getattr(args,n),"runtime/"+n+".tar.gz",h) for n,h in RUNTIMES.items())
+    if any(getattr(args, name) for name in RUNTIMES):
+        if not all(getattr(args, name) for name in RUNTIMES):
+            p.error("Supply both runtime archives for a bundled build, or neither for an installed-Python build.")
+        parts.extend((getattr(args,n),"runtime/"+n+".tar.gz",h) for n,h in RUNTIMES.items())
     args.out.parent.mkdir(parents=True,exist_ok=True)
     part=args.out.with_suffix(".partial")
     with zipfile.ZipFile(part,"w",zipfile.ZIP_DEFLATED) as z:

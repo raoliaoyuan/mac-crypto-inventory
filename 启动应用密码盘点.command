@@ -3,7 +3,23 @@ set -eu
 base=${0:A:h}
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PATH}"
 umask 077
-if [[ -d "$base/runtime" ]]; then
+# Finder may start with a different PATH from an interactive shell.
+candidates=(/Library/Frameworks/Python.framework/Versions/Current/bin/python3
+            /Library/Frameworks/Python.framework/Versions/3.*/bin/python3(NOn))
+for dir in "${path[@]}"; do
+  [[ "$dir" == /* ]] || continue
+  candidates+=("$dir/python3" "$dir"/python3.<->(NOn))
+done
+py=''
+for candidate in "${candidates[@]}"; do
+  [[ -x "$candidate" && -f "$candidate" ]] || continue
+  if [[ "$candidate" == /usr/bin/python3 ]] && ! /usr/bin/xcode-select -p >/dev/null 2>&1; then continue; fi
+  if "$candidate" -IB -c 'import sys; sys.exit(sys.version_info[:2] < (3, 11))' >/dev/null 2>&1; then
+    py="$candidate"
+    break
+  fi
+done
+if [[ -z "$py" && -d "$base/runtime" ]]; then
   case "$(/usr/bin/uname -m)" in
     arm64) arch=aarch64; expected=36a3944fac60849b70a557f7b3ae6bbe71ffd8776a903b836e9517067de83f65 ;;
     x86_64) arch=x86_64; expected=67787e702e1deee0e5b718668371b122ae3df669298890c47a5a1b03874b1607 ;;
@@ -16,8 +32,10 @@ if [[ -d "$base/runtime" ]]; then
   trap '/bin/rm -rf -- "$scratch"' EXIT
   /usr/bin/tar -xzf "$archive" -C "$scratch"
   py="$scratch/python/bin/python3"
-else
-  py=$(command -v python3.12 || command -v python3)
+fi
+if [[ -z "$py" ]]; then
+  print -u2 '需要本机安装 Python 3.11 或更高版本。请前往 https://www.python.org/downloads/macos/ 安装适用于本机的稳定版 macOS 安装包，再重新启动盘点。'
+  exit 1
 fi
 if (( $# )); then
   "$py" -IB "$base/app_inventory.py" "$@"
