@@ -50,11 +50,20 @@ read -r 'endpoint?匿名测试的 HTTPS 网页或 API 地址（可留空）：'
 [[ -z "$endpoint" ]] || opts+=(--url "$endpoint")
 read -r 'watch?要检查已加载密码库的应用名（可留空，如 OneDrive）：'
 [[ -z "$watch" ]] || opts+=(--observe-app "$watch")
-if command -v tshark >/dev/null || [[ -x /Applications/Wireshark.app/Contents/MacOS/tshark ]]; then
-  read -r 'admin?是否让系统 sudo 授权 tcpdump 读取实时握手？[y/N]：'
-  [[ "$admin" != [yY] ]] || opts+=(--sudo-capture)
+if "$py" -IB "$base/app_inventory.py" --check-tshark; then
+  # A user with BPF access can capture directly with dumpcap.
+  bpf_devices=(/dev/bpf<->(N))
+  has_access=false
+  for device in "${bpf_devices[@]}"; do
+    if [[ -r "$device" && -w "$device" ]]; then has_access=true; break; fi
+  done
+  if [[ "$has_access" == false ]]; then
+    read -r 'admin?实时握手需要系统抓包权限。输入 y 并按回车授权，直接回车只做其他盘点 [y/N]：'
+    if [[ "$admin" == [yY] ]]; then opts+=(--sudo-capture); else opts+=(--capture off); fi
+  fi
 else
-  print '未发现 TShark，本次将运行连接抽样、资产盘点和所选入口测试。'
+  print '本次继续运行连接抽样、资产盘点和所选入口测试。'
+  # Leave auto enabled so the report records why passive capture is unavailable.
 fi
 if "$py" -IB "$base/app_inventory.py" "${opts[@]}"; then
   print '扫描已结束。'

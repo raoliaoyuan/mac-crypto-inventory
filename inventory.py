@@ -5,6 +5,7 @@ import datetime as dt
 import functools
 import html
 import os
+import platform
 from pathlib import Path
 import re
 import shutil
@@ -17,14 +18,26 @@ HRR = "cf21ad74e59a6111be1d8c021e65b891c2a211167abb8c5e079e09e2c8a8339c"
 HERE = Path(__file__).resolve().parent
 
 
+def bundled_tools():
+    return HERE / "tools" / "Wireshark.app" / "Contents" / "MacOS"
+
+
 def tool(name):
+    bundled = bundled_tools() / name
+    version = platform.mac_ver()[0]
+    if bundled.is_file() and os.access(bundled, os.X_OK) and version:
+        if tuple(map(int, version.split(".")[:2])) >= (14, 4):
+            return str(bundled)
     for directory in ("/opt/homebrew/bin", "/usr/local/bin", "/Applications/Wireshark.app/Contents/MacOS"):
         path = Path(directory) / name
-        if os.access(path, os.X_OK):
+        if path.is_file() and os.access(path, os.X_OK):
             return str(path)
-    if shutil.which(name):
-        return shutil.which(name)
-    raise ValueError("缺少 " + name + "，请安装 Homebrew 的 wireshark 软件包。")
+    installed = shutil.which(name)
+    if installed:
+        return installed
+    if bundled.is_file():
+        raise ValueError("内置 Wireshark 需要 macOS 14.4 或更新版本。请使用与本机兼容的 Wireshark。")
+    raise ValueError("缺少 " + name + "。请解压包含 Wireshark 的完整 Release ZIP。")
 
 
 def field(node, name, attr="show"):

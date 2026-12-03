@@ -98,7 +98,8 @@ def capture(store, end, stop, interface, pcap=None, sudo=False, tls_ports=()):
             if pcap:args+=["-r",str(pcap)]
             elif sudo:
                 cmd=["/usr/bin/sudo","-n","/usr/sbin/tcpdump","-p","-U","-P","-s","0","-i",interface,"-w","-"]
-                p=subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=errors,start_new_session=True);processes.append(p);stream=p.stdout;args+=["-r","-"]
+                # Keep the terminal used by sudo -v so its cached authorization applies.
+                p=subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=errors,process_group=0);processes.append(p);stream=p.stdout;args+=["-r","-"]
             else:args+=["-i",interface,"-p","-a",f"duration:{max(1,int(end-time.monotonic()+.99))}"]
             p=subprocess.Popen(args,stdin=stream,stdout=subprocess.PIPE,stderr=errors,start_new_session=True);processes.append(p)
             if stream:stream.close()

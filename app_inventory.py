@@ -43,6 +43,7 @@ def vpn_sample(store):
 
 def arguments():
     p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--check-tshark",action="store_true",help="检查 TShark 来源、版本和可执行性后退出")
     p.add_argument("--duration",type=duration,default=600,metavar="时长",help="监控时长，如 30m、2h、1d，默认 10m")
     p.add_argument("--interval",type=duration,default=15,metavar="间隔",help="套接字和 VPN 抽样间隔，默认 15s")
     p.add_argument("--capture",choices=["auto","off"],default="auto",help="auto 使用可用 Wireshark，off 仅做快照及其他采集")
@@ -79,6 +80,16 @@ def main():
     args=arguments()
     if sys.platform!="darwin":raise SystemExit("此程序适用于 macOS。")
     if os.geteuid()==0:raise SystemExit("请使用本机普通登录用户启动；仅在需要时使用 --sudo-capture。")
+    if args.check_tshark:
+        try:
+            tshark = Path(inventory.tool("tshark"))
+            version = subprocess.run([str(tshark), "--version"], check=True, capture_output=True,
+                                     text=True, errors="replace", timeout=30).stdout.splitlines()[0]
+        except (ValueError, OSError, IndexError, subprocess.SubprocessError) as error:
+            raise SystemExit(f"TShark 无法启动：{error}")
+        origin = "分发包内置" if tshark.parent == inventory.bundled_tools() else "本机安装"
+        print(f"{origin} · {version}")
+        return
     os.umask(0o077)
     out=args.out.expanduser().resolve();out.mkdir(parents=True,exist_ok=True)
     outname=out/("应用密码使用统计-"+datetime.now().strftime("%Y%m%d-%H%M%S")+"-"+uuid.uuid4().hex[:8]+".xlsx")
