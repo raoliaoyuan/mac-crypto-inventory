@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+reports/
+outputs/
+distribution/
+应用密码使用统计/
+*.xlsx
+*.csv
+*.pcap
+*.pcapng
+*.sqlite*
+*.jsonl
+*.keys
+*.zip
