@@ -151,7 +151,6 @@ def finish_handshakes(store,interval):
             store.add(app,"通信","SSH 服务端主机公钥类型",r["ssh_key"],kind=r["origin"],source=ref,when=t,
                       detail=f"{local} → {peer}；主机公钥不能确定会话 KEX 或 RSA 签名摘要。")
             continue
-        if r.get("suite","").startswith("TLS_RSA_WITH_"):r["group"]="静态 RSA 密钥传输"
         for field,use in [("group","TLS 密钥建立"),("sig","TLS 服务端握手签名"),("cert","TLS 叶证书公钥"),("certsig","TLS 叶证书签发签名"),("suite","TLS 套件")]:
             store.add(app,"通信",use,r.get(field,""),kind=r["origin"],source=ref,when=t,detail=detail,pq="不适用" if field=="suite" and r.get(field) else None)
 

@@ -48,8 +48,10 @@ class EventLog:
                 if route:
                     p=urlsplit(route)
                     if p.scheme or p.netloc or '?' in route or '#' in route or not route.startswith('/'):raise ValueError("route template")
-                store.add(app,"API" if route else "SDK",use,algorithm,kind="应用自报调用事件",
-                          source=where(self.path),detail="SDK "+(sdk or "未提供")+"；路由模板 "+(route or "未提供")+"；按读取时间计。")
+                status = text("status")
+                kind = "应用自报成功事件" if status == "success" else "应用自报调用事件"
+                store.add(app,"API" if route else "SDK",use,algorithm,kind=kind,
+                          source=where(self.path),detail="SDK "+(sdk or "未提供")+"；路由模板 "+(route or "未提供")+f"；结果 {status or '未标明'}；按读取时间计。")
                 self.valid+=1
             except (ValueError,AttributeError,TypeError):self.bad+=1
 

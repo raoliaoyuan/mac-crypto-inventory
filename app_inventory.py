@@ -166,7 +166,7 @@ def main():
         if not args.observe_app:store.note("SDK 运行时映射","未选择","--observe-app 只检查选定进程可见的映射文件；静态链接库可能不可见。")
         store.note("SSH、VPN、数据库、备份","运行时盲区","缓存主机密钥、VPN 状态、端口、SQLite 文件头均不能替代真实协商或密钥包装事件。")
         store.note("算法判定","分类口径","传统 RSA、DSA、ECC 和经典 DH 标为否；含传统与 ML-KEM 的组合单列混合。未识别的算法保留待核实。对称套件单列。")
-        meta=[("工具","1.0","本地扫描器"),("平台",platform.machine(),platform.mac_ver()[0]),
+        meta=[("工具","1.2.0","本地扫描器"),("平台",platform.machine(),platform.mac_ver()[0]),
               ("网络观察开始",stamp(start),args.interface),("网络观察结束",stamp(start+elapsed),"定时窗口不含其后完成的静态分析与导入。"),
               ("计划时长",str(args.duration)+" 秒","实际主循环 "+str(round(elapsed,1))+" 秒"),
               ("抽样",str(samples)+" 轮",f"目标间隔 {args.interval} 秒；休眠和较慢的系统查询可能造成间隙。"),

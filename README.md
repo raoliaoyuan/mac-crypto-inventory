@@ -4,7 +4,7 @@
 
 ## 下载与运行
 
-1. 在 [GitHub Releases](https://github.com/raoliaoyuan/mac-crypto-inventory/releases/latest) 下载以 `.zip` 结尾的 macOS 分发包。v1.1.0 集成包包含 Wireshark 5.0.0 的 TShark，支持 macOS 14.4 及以上的 Apple 芯片和 Intel Mac，使用本机的 Python 3.11 或以上版本。若尚未安装，请使用 [Python 官方 macOS 安装包](https://www.python.org/downloads/macos/)。
+1. 在 [GitHub Releases](https://github.com/raoliaoyuan/mac-crypto-inventory/releases/latest) 下载以 `.zip` 结尾的 macOS 分发包。v1.2.0 集成包包含 Wireshark 5.0.0 的 TShark，支持 macOS 14.4 及以上的 Apple 芯片和 Intel Mac，使用本机的 Python 3.11 或以上版本。若尚未安装，请使用 [Python 官方 macOS 安装包](https://www.python.org/downloads/macos/)。
 2. 解压整个文件夹，双击 `启动应用密码盘点.command`，输入观察时长，例如 `30m` 或 `2h`。
 3. 在观察窗口内使用要盘点的应用。完成后，在个人主目录的「应用密码使用统计」文件夹中查看工作簿。
 
@@ -20,3 +20,5 @@
 要区分网页或 API 的密钥建立与服务器签名，可用 `--url` 对选定的匿名 HTTPS 入口单独测量。自有应用可用 `--event-log` 接入脱敏后的签名、加解密与密钥包装事件。长连接、静态链接 SDK 和云端密钥操作可能需要应用或服务端提供证据。采集范围、权限、事件格式和更多示例见[中文使用说明](./应用密码盘点说明.md)。
 
 扫描结果保存在运行者本机，可能含应用路径、域名和套接字。项目没有集中上传端点。
+
+每张工作表顶部说明检测方法和判定口径。汇总表分别列出本机握手选用的传统、纯 PQC 与混合 PQC 算法，并将独立测试、导入流量、应用自报成功、制品验签及其他线索分别计数。每列按去重后的证据行计数。可在明细表筛选「使用判定」并核对「本机来源或流标识」。
